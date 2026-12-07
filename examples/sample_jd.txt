@@ -1,0 +1,7 @@
+Senior Backend Python Engineer
+
+Requirements:
+- 3+ years building Python web services and REST API backends with FastAPI.
+- Strong SQL and PostgreSQL schema design skills.
+- Experience with Docker, Kubernetes, CI/CD pipelines, and AWS cloud deployments.
+- Commitment to unit testing, code reviews, and Git collaboration.

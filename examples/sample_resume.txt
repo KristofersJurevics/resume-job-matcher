@@ -1,0 +1,13 @@
+Asha Kulkarni
+Backend Software Engineer
+
+Experience
+- Built Python REST APIs using FastAPI and PostgreSQL serving 25k users.
+- Reduced API p95 latency by 40% through query indexing and caching.
+- Wrote automated unit testing suites with pytest and maintained Git workflows.
+
+Skills
+Python, FastAPI, SQL, PostgreSQL, Git, Linux, REST API, Unit Testing
+
+Education
+B.E. in Computer Science
