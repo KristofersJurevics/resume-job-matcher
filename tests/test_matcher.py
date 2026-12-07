@@ -83,3 +83,44 @@ def test_fastapi_endpoint_text_and_pdf_upload():
 
     r_bad = client.post("/api/match", data={"resume_text": "", "jd_text": "Python"})
     assert r_bad.status_code == 400
+
+
+def test_cli_markdown_report_on_examples(capsys):
+    ex = Path(__file__).resolve().parent.parent / "examples"
+    args = ["--resume", str(ex / "sample_resume.txt"), "--jd", str(ex / "sample_jd.txt")]
+    result = match_resume_to_jd(extract_resume_text(ex / "sample_resume.txt"), (ex / "sample_jd.txt").read_text())
+    assert main([*args, "--format", "markdown"]) == 0
+    report = capsys.readouterr().out
+    assert report.startswith("# Resume match report\n")
+    assert f"**Match score:** {result.score}%" in report
+    assert f"## Matched keywords ({len(result.matched_keywords)})" in report
+    assert f"## Missing keywords ({len(result.missing_keywords)})" in report
+    assert "- python\n" in report and "- docker\n" in report
+    for suggestion in result.suggestions:
+        assert f"- {suggestion}" in report
+    assert "## Suggestions" in report
+    assert str(ex) not in report
+    # Selecting Markdown does not change subsequent default text output.
+    assert main(args) == 0
+    default = capsys.readouterr().out
+    assert default.startswith("Match Score:") and not default.startswith("#")
+    assert main([*args, "--format", "text"]) == 0
+    assert capsys.readouterr().out == default
+
+
+def test_cli_markdown_report_empty_keywords(tmp_path: Path, capsys):
+    resume = tmp_path / "resume.txt"
+    jd = tmp_path / "jd.txt"
+    resume.write_text("Experience: Python developer")
+    jd.write_text("the and for")
+    assert main(["--resume", str(resume), "--jd", str(jd), "--format", "markdown"]) == 0
+    report = capsys.readouterr().out
+    assert "**Match score:** 0.0%" in report
+    assert "## Matched keywords (0)\n\nNone" in report
+    assert "## Missing keywords (0)\n\nNone" in report
+
+
+def test_cli_markdown_report_keeps_input_errors(tmp_path: Path, capsys):
+    assert main(["--resume", str(tmp_path / "absent.txt"), "--jd", str(tmp_path / "jd.txt"), "--format", "markdown"]) == 2
+    captured = capsys.readouterr()
+    assert "Error:" in captured.err and captured.out == ""

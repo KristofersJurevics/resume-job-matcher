@@ -40,6 +40,14 @@ Suggestions:
   - Add concrete experience for missing JD keywords if applicable: docker, kubernetes, ci/cd, aws.
 ```
 
+To save a printable Markdown report, redirect the Markdown output to a file:
+
+```bash
+resume-job-matcher --resume examples/sample_resume.txt --jd examples/sample_jd.txt --format markdown > match-report.md
+```
+
+The report includes the score, matched and missing keywords, and suggestions. Plain text remains the default; `--format json` is also available.
+
 Launch the web UI:
 
 ```bash

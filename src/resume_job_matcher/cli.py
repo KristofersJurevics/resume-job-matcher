@@ -8,6 +8,7 @@ import sys
 import uvicorn
 
 from .matcher import extract_resume_text, match_resume_to_jd
+from .reports import render_markdown
 from .web import create_app
 
 
@@ -20,7 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--port", type=int, default=8001, help="Web server port (default: 8001).")
     parser.add_argument("--resume", "-r", help="Path to resume (.pdf, .txt, .md).")
     parser.add_argument("--jd", "-j", help="Path to job description text file.")
-    parser.add_argument("--format", choices=["text", "json"], default="text")
+    parser.add_argument("--format", choices=["text", "json", "markdown"], default="text")
     return parser
 
 
@@ -48,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.format == "json":
         print(json.dumps(asdict(result), indent=2))
+    elif args.format == "markdown":
+        print(render_markdown(result))
     else:
         print(f"Match Score: {result.score}%")
         print(f"Matched Keywords ({len(result.matched_keywords)}): {', '.join(result.matched_keywords) or 'None'}")
